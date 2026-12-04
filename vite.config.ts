@@ -60,5 +60,6 @@ function localApiPlugin(): Plugin {
 }
 
 export default defineConfig({
+  base: './',
   plugins: [react(), tailwindcss(), localApiPlugin()],
 });

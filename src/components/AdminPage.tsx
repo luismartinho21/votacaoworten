@@ -16,6 +16,7 @@ import {
   Users,
 } from 'lucide-react';
 import type { AdminState, Category } from '../types';
+import { apiAdminClearVotes, apiAdminGet, apiAdminUpdate } from '../lib/api';
 
 const ADMIN_PASS_KEY = 'worten_natal_admin_pass_v1';
 
@@ -49,26 +50,21 @@ export function AdminPage({ onBack }: AdminPageProps) {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/admin', {
-        headers: { Authorization: `Bearer ${pwd}` },
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        if (res.status === 401) {
-          sessionStorage.removeItem(ADMIN_PASS_KEY);
-          setPassword('');
-          setState(null);
-        }
-        throw new Error(data.error || 'Erro ao aceder ao painel.');
-      }
+      const data = await apiAdminGet(pwd);
       sessionStorage.setItem(ADMIN_PASS_KEY, pwd);
       setPassword(pwd);
-      setState(data as AdminState);
+      setState(data);
       setEditTitle(data.title);
       setEditSubtitle(data.subtitle);
       setEditCategories(data.categories);
-      setEditCollaboratorsText((data.collaborators as string[]).join('\n'));
+      setEditCollaboratorsText(data.collaborators.join('\n'));
     } catch (err) {
+      const status = (err as Error & { status?: number })?.status;
+      if (status === 401) {
+        sessionStorage.removeItem(ADMIN_PASS_KEY);
+        setPassword('');
+        setState(null);
+      }
       setError(err instanceof Error ? err.message : 'Erro de ligação.');
     } finally {
       setLoading(false);
@@ -99,17 +95,8 @@ export function AdminPage({ onBack }: AdminPageProps) {
     setNotice(null);
     setError(null);
     try {
-      const res = await fetch('/api/admin', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${password}`,
-        },
-        body: JSON.stringify({ isOpen: !state.isOpen }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Erro ao atualizar estado.');
-      setState(data as AdminState);
+      const data = await apiAdminUpdate(password, { isOpen: !state.isOpen });
+      setState(data);
       setNotice(data.isOpen ? 'Votação aberta!' : 'Votação encerrada!');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao atualizar.');
@@ -129,24 +116,15 @@ export function AdminPage({ onBack }: AdminPageProps) {
       .filter(Boolean);
 
     try {
-      const res = await fetch('/api/admin', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${password}`,
-        },
-        body: JSON.stringify({
-          title: editTitle,
-          subtitle: editSubtitle,
-          categories: editCategories,
-          collaborators,
-        }),
+      const data = await apiAdminUpdate(password, {
+        title: editTitle,
+        subtitle: editSubtitle,
+        categories: editCategories,
+        collaborators,
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Erro ao guardar configuração.');
-      setState(data as AdminState);
+      setState(data);
       setEditCategories(data.categories);
-      setEditCollaboratorsText((data.collaborators as string[]).join('\n'));
+      setEditCollaboratorsText(data.collaborators.join('\n'));
       setNotice('Configuração guardada com sucesso!');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao guardar.');
@@ -165,13 +143,8 @@ export function AdminPage({ onBack }: AdminPageProps) {
     setNotice(null);
     setError(null);
     try {
-      const res = await fetch('/api/admin', {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${password}` },
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Erro ao limpar votos.');
-      setState(data as AdminState);
+      const data = await apiAdminClearVotes(password);
+      setState(data);
       setNotice('Todos os votos foram apagados.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao limpar votos.');

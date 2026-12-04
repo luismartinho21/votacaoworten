@@ -10,18 +10,22 @@ export function App() {
   const [adminView, setAdminView] = useState(isAdminRoute);
 
   useEffect(() => {
-    const onPopState = () => setAdminView(isAdminRoute());
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
+    const onRouteChange = () => setAdminView(isAdminRoute());
+    window.addEventListener('popstate', onRouteChange);
+    window.addEventListener('hashchange', onRouteChange);
+    return () => {
+      window.removeEventListener('popstate', onRouteChange);
+      window.removeEventListener('hashchange', onRouteChange);
+    };
   }, []);
 
   function navigateToAdmin() {
-    window.history.pushState({}, '', '/admin');
+    window.location.hash = 'admin';
     setAdminView(true);
   }
 
   function navigateToVoting() {
-    window.history.pushState({}, '', '/');
+    window.location.hash = '';
     setAdminView(false);
   }
 

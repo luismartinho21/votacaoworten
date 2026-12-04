@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, KeyRound, Lock, Search, Sparkles, User, Vote, XCircle } from 'lucide-react';
 import type { PublicConfig } from '../types';
+import { apiGetConfig, apiSubmitVote, apiVerifyCode } from '../lib/api';
 
 const VOTER_TOKEN_KEY = 'worten_natal_voter_token_v1';
 const VOTED_CHOICES_KEY = 'worten_natal_voted_choices_v1';
@@ -59,12 +60,8 @@ export function VotingPage({ onOpenAdmin }: VotingPageProps) {
   );
 
   useEffect(() => {
-    fetch('/api/config')
-      .then((r) => {
-        if (!r.ok) throw new Error('Falha ao carregar a votação.');
-        return r.json();
-      })
-      .then((data: PublicConfig) => {
+    apiGetConfig()
+      .then((data) => {
         setConfig(data);
         setLoading(false);
       })
@@ -90,15 +87,7 @@ export function VotingPage({ onOpenAdmin }: VotingPageProps) {
     setError(null);
 
     try {
-      const res = await fetch('/api/vote', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ verifyCodeOnly: true, accessCode: codeInput.trim() }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Código incorreto.');
-      }
+      await apiVerifyCode(codeInput.trim());
       sessionStorage.setItem(ACCESS_CODE_KEY, codeInput.trim());
       setVerifiedCode(codeInput.trim());
     } catch (err) {
@@ -117,20 +106,12 @@ export function VotingPage({ onOpenAdmin }: VotingPageProps) {
 
     try {
       const voterToken = getOrCreateVoterToken();
-      const res = await fetch('/api/vote', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          accessCode: verifiedCode,
-          voterName,
-          voterToken,
-          choices,
-        }),
+      await apiSubmitVote({
+        accessCode: verifiedCode,
+        voterName,
+        voterToken,
+        choices,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Não foi possível submeter o voto.');
-      }
 
       localStorage.setItem(VOTED_CHOICES_KEY, JSON.stringify(choices));
       localStorage.setItem(VOTED_NAME_KEY, voterName);
