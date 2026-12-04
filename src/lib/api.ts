@@ -108,8 +108,8 @@ async function tryApiFetch(url: string, init?: RequestInit): Promise<Response | 
   try {
     const res = await fetch(url, init);
     const ct = res.headers.get('content-type') || '';
-    // Static hosts (like GitHub Pages) return 404 HTML for /api/*
-    if (res.status === 404 && !ct.includes('application/json')) {
+    // Static hosts (like GitHub Pages) return HTML (404/405) for /api/*
+    if (!ct.includes('application/json')) {
       return null;
     }
     return res;
