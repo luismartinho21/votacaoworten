@@ -471,7 +471,7 @@ export function VotingPage({ onOpenAdmin }: VotingPageProps) {
         )}
 
         {/* Footer */}
-        <footer className="mt-10 flex items-center justify-center border-t border-white/10 pt-6">
+        <footer className="mt-10 flex items-center justify-center gap-4 border-t border-white/10 pt-6">
           <button
             type="button"
             onClick={onOpenAdmin}
@@ -480,6 +480,15 @@ export function VotingPage({ onOpenAdmin }: VotingPageProps) {
             <Lock className="h-3.5 w-3.5" />
             Acesso Restrito
           </button>
+          <span className="text-neutral-700">•</span>
+          <a
+            href="https://lumar.email"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs font-medium text-neutral-500 transition hover:text-neutral-300"
+          >
+            Lumar
+          </a>
         </footer>
       </div>
     </div>
