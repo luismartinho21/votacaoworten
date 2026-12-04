@@ -649,6 +649,17 @@ export function AdminPage({ onBack }: AdminPageProps) {
               />
             </div>
 
+            {notice && (
+              <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/40 px-4 py-3 text-center text-sm font-medium text-emerald-200">
+                ✓ {notice}
+              </div>
+            )}
+            {error && (
+              <div className="rounded-xl border border-red-500/30 bg-red-950/40 px-4 py-3 text-center text-sm text-red-200">
+                {error}
+              </div>
+            )}
+
             <button
               type="submit"
               disabled={savingConfig}
