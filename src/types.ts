@@ -7,6 +7,7 @@ export interface Category {
 
 export interface VoteRecord {
   id: string;
+  voterName: string;
   voterToken: string;
   choices: Record<string, string>; // categoryId -> collaborator name
   createdAt: string;

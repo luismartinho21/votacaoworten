@@ -206,9 +206,10 @@ export function AdminPage({ onBack }: AdminPageProps) {
 
   function handleExportCsv() {
     if (!state) return;
-    const headers = ['Data', ...state.categories.map((c) => c.title)];
+    const headers = ['Data', 'Votante', ...state.categories.map((c) => c.title)];
     const rows = state.votes.map((v) => [
       new Date(v.createdAt).toLocaleString('pt-PT'),
+      v.voterName || '',
       ...state.categories.map((c) => v.choices[c.id] || ''),
     ]);
     const csv = [headers, ...rows]

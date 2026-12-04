@@ -10,6 +10,7 @@ export interface Category {
 
 export interface VoteRecord {
   id: string;
+  voterName: string;
   voterToken: string;
   choices: Record<string, string>;
   createdAt: string;
@@ -163,6 +164,10 @@ export async function writeState(state: StoreState): Promise<void> {
 
   const filePath = getLocalFilePath();
   fs.writeFileSync(filePath, JSON.stringify(state, null, 2), 'utf-8');
+}
+
+export function getParticipationCode(): string {
+  return process.env.PARTICIPATION_CODE || '0599';
 }
 
 export function getAdminPassword(): string {
