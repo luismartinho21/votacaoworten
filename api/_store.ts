@@ -63,16 +63,38 @@ export const DEFAULT_STATE: StoreState = {
     },
   ],
   collaborators: [
-    'Ana Silva',
-    'Bruno Costa',
-    'Carla Mendes',
-    'Diogo Ferreira',
-    'Inês Oliveira',
-    'João Santos',
-    'Mariana Rocha',
-    'Pedro Almeida',
+    'Amorim',
+    'André',
+    'André Coelho',
+    'André Sampaio',
+    'Ângela',
+    'Ap Caloiro',
+    'Basílio Barbosa',
+    'Bruna Melo',
+    'Bruno Duarte',
+    'Carmen Barros',
+    'Diogo',
+    'Diogo Viana',
+    'Eduardo',
+    'Ferraz',
+    'Frad',
+    'Gonçalo Magalhães',
+    'Gonçalo Rosas Cunha',
+    'Gonçalo Silva',
+    'Inês Maciel',
+    'João Araújo',
+    'Juliana',
+    'Kevin',
+    'Luana',
+    'Martinho Lopes',
+    'Mauro Viana',
+    'Pedro Queirós',
+    'Ricardo Baptista',
+    'Rosa Sousa',
     'Sara Meireles',
-    'Tiago Sousa',
+    'Sara Silva',
+    'Tânia',
+    'Violeta',
   ],
   votes: [],
 };
@@ -144,7 +166,7 @@ export async function writeState(state: StoreState): Promise<void> {
 }
 
 export function getAdminPassword(): string {
-  return process.env.ADMIN_PASSWORD || 'worten2026';
+  return process.env.ADMIN_PASSWORD || 'Benfas599';
 }
 
 export function isAuthorized(authHeader?: string | string[]): boolean {
