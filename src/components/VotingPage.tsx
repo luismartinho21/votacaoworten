@@ -218,7 +218,7 @@ export function VotingPage({ onOpenAdmin }: VotingPageProps) {
               inputMode="numeric"
               value={codeInput}
               onChange={(e) => setCodeInput(e.target.value)}
-              placeholder="Ex: 0599"
+              placeholder="Código da loja"
               className="mt-4 w-full rounded-xl border border-white/15 bg-neutral-900 px-4 py-3 text-center text-lg font-bold tracking-widest text-white placeholder-neutral-600 focus:border-red-500 focus:outline-none"
               autoFocus
             />
