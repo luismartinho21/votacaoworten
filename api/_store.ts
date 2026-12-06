@@ -29,38 +29,38 @@ const REDIS_KEY = 'worten_natal_voting_v1';
 
 export const DEFAULT_STATE: StoreState = {
   isOpen: true,
-  title: 'Prémios Jantar de Natal',
-  subtitle: 'Elege os 5 colaboradores da loja para o Jantar de Natal!',
+  title: 'Óscares Jantar de Natal',
+  subtitle: 'Vota nos 5 Óscares Worten para o Jantar de Natal!',
   categories: [
     {
-      id: 'mais-bonito',
-      title: 'O/A Mais Bonito/a',
-      emoji: '✨',
-      description: 'Quem ilumina a loja todos os dias',
+      id: 'mais-proativo',
+      title: 'Mais Proativo',
+      emoji: '🏆',
+      description: 'Sempre pronto a ajudar e a tomar iniciativa na loja',
     },
     {
-      id: 'mais-cheiroso',
-      title: 'O/A Mais Cheiroso/a',
-      emoji: '🌸',
-      description: 'Deixa sempre um rasto de perfume por onde passa',
+      id: 'mais-simpatico',
+      title: 'Mais Simpático',
+      emoji: '🏆',
+      description: 'Recebe todos com um sorriso e boa energia',
+    },
+    {
+      id: 'melhor-colega',
+      title: 'Melhor Colega de Equipa',
+      emoji: '🏆',
+      description: 'Espírito de equipa incansável em qualquer turno',
+    },
+    {
+      id: 'mais-comunicativo',
+      title: 'Mais Comunicativo',
+      emoji: '🏆',
+      description: 'Nunca lhe falta conversa com colegas e clientes',
     },
     {
       id: 'mais-divertido',
-      title: 'O/A Mais Divertido/a',
-      emoji: '😂',
-      description: 'Garante sempre a boa disposição da equipa',
-    },
-    {
-      id: 'mais-pontual',
-      title: 'O/A Mais Pontual',
-      emoji: '⏰',
-      description: 'Nunca falha um minuto no turno',
-    },
-    {
-      id: 'espirito-natal',
-      title: 'Espírito Natalício',
-      emoji: '🎄',
-      description: 'Vive o Natal como ninguém na loja',
+      title: 'Mais Divertido',
+      emoji: '🏆',
+      description: 'Garante sempre as melhores gargalhadas da loja',
     },
   ],
   collaborators: [
