@@ -6,6 +6,7 @@ import { apiGetConfig, apiSubmitVote, apiVerifyCode } from '../lib/api';
 const VOTER_TOKEN_KEY = 'worten_natal_voter_token_v1';
 const VOTED_CHOICES_KEY = 'worten_natal_voted_choices_v1';
 const VOTED_NAME_KEY = 'worten_natal_voted_name_v1';
+const VOTED_SYNCED_KEY = 'worten_natal_voted_synced_v1';
 const ACCESS_CODE_KEY = 'worten_natal_access_code_v1';
 
 function getOrCreateVoterToken(): string {
@@ -58,6 +59,35 @@ export function VotingPage({ onOpenAdmin }: VotingPageProps) {
   const [submittedName, setSubmittedName] = useState<string>(
     () => localStorage.getItem(VOTED_NAME_KEY) || ''
   );
+  const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'synced'>(() =>
+    localStorage.getItem(VOTED_SYNCED_KEY) === '1' ? 'synced' : 'idle'
+  );
+
+  useEffect(() => {
+    if (!submittedChoices || !submittedName || syncStatus !== 'idle') return;
+    setSyncStatus('syncing');
+    const voterToken = getOrCreateVoterToken();
+    apiSubmitVote({
+      accessCode: sessionStorage.getItem(ACCESS_CODE_KEY) || '0599',
+      voterName: submittedName,
+      voterToken,
+      choices: submittedChoices,
+    })
+      .then(() => {
+        localStorage.setItem(VOTED_SYNCED_KEY, '1');
+        setSyncStatus('synced');
+      })
+      .catch((err) => {
+        const msg = err instanceof Error ? err.message : '';
+        // Already recorded on server (409)
+        if (msg.includes('já submeteu') || msg.includes('Já submeteste')) {
+          localStorage.setItem(VOTED_SYNCED_KEY, '1');
+          setSyncStatus('synced');
+        } else {
+          setSyncStatus('idle');
+        }
+      });
+  }, [submittedChoices, submittedName, syncStatus]);
 
   useEffect(() => {
     apiGetConfig()
@@ -115,8 +145,10 @@ export function VotingPage({ onOpenAdmin }: VotingPageProps) {
 
       localStorage.setItem(VOTED_CHOICES_KEY, JSON.stringify(choices));
       localStorage.setItem(VOTED_NAME_KEY, voterName);
+      localStorage.setItem(VOTED_SYNCED_KEY, '1');
       setSubmittedChoices(choices);
       setSubmittedName(voterName);
+      setSyncStatus('synced');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao submeter o voto.');
     } finally {
@@ -177,6 +209,14 @@ export function VotingPage({ onOpenAdmin }: VotingPageProps) {
               Obrigado{submittedName ? `, ${submittedName}` : ''}! Os vencedores serão revelados no
               Jantar de Natal! 🎄
             </p>
+            {syncStatus === 'syncing' && (
+              <p className="mt-2 text-xs text-amber-300">A sincronizar o teu voto com o servidor...</p>
+            )}
+            {syncStatus === 'synced' && (
+              <p className="mt-2 text-xs font-medium text-emerald-300">
+                ✓ Voto sincronizado com o servidor
+              </p>
+            )}
 
             <div className="mt-6 space-y-2 text-left">
               <p className="text-xs font-semibold tracking-wider text-neutral-400 uppercase">
