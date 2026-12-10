@@ -122,8 +122,13 @@ function getLocalFilePath(): string {
 export async function readState(): Promise<StoreState> {
   const redis = getRedisConfig();
   if (redis) {
-    const res = await fetch(`${redis.url}/get/${REDIS_KEY}`, {
-      headers: { Authorization: `Bearer ${redis.token}` },
+    const res = await fetch(redis.url, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${redis.token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(['GET', REDIS_KEY]),
     });
     if (!res.ok) {
       throw new Error(`Redis GET failed: ${res.status}`);
@@ -148,13 +153,13 @@ export async function readState(): Promise<StoreState> {
 export async function writeState(state: StoreState): Promise<void> {
   const redis = getRedisConfig();
   if (redis) {
-    const res = await fetch(`${redis.url}/set/${REDIS_KEY}`, {
+    const res = await fetch(redis.url, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${redis.token}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(JSON.stringify(state)),
+      body: JSON.stringify(['SET', REDIS_KEY, JSON.stringify(state)]),
     });
     if (!res.ok) {
       throw new Error(`Redis SET failed: ${res.status}`);
