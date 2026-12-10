@@ -104,18 +104,20 @@ function writeLocalStore(store: LocalStore) {
   localStorage.setItem(FALLBACK_STORAGE_KEY, JSON.stringify(store));
 }
 
+function isStaticDemoHost(): boolean {
+  return typeof window !== 'undefined' && window.location.hostname.endsWith('github.io');
+}
+
 async function tryApiFetch(url: string, init?: RequestInit): Promise<Response | null> {
-  try {
-    const res = await fetch(url, init);
-    const ct = res.headers.get('content-type') || '';
-    // Static hosts (like GitHub Pages) return HTML (404/405) for /api/*
-    if (!ct.includes('application/json')) {
-      return null;
-    }
-    return res;
-  } catch {
+  if (isStaticDemoHost()) {
     return null;
   }
+  const res = await fetch(url, init);
+  const ct = res.headers.get('content-type') || '';
+  if (!ct.includes('application/json')) {
+    throw new Error(`A API devolveu uma resposta inválida (${res.status}). Verifica o deploy na Vercel.`);
+  }
+  return res;
 }
 
 export async function apiGetConfig(): Promise<PublicConfig> {

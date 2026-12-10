@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { isAuthorized, readState, writeState, type Category } from './_store.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  res.setHeader('Cache-Control', 'no-store');
   if (!isAuthorized(req.headers.authorization)) {
     return res.status(401).json({ error: 'Password incorreta.' });
   }
